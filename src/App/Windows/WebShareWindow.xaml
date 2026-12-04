@@ -1,0 +1,233 @@
+<ui:FluentWindow x:Class="IPhoneMirror.App.Windows.WebShareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:animations="clr-namespace:IPhoneMirror.UI.Animations"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{DynamicResource WebShareTitle}"
+        Width="620" Height="748" MinWidth="560" MinHeight="640"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica" WindowCornerPreference="Round"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource PanelAltBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid Style="{StaticResource SubWindowPageRoot}"
+          animations:PageTransition.IsEnabled="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Style="{StaticResource SubWindowHeader}"
+              animations:WindowDragBehavior.IsEnabled="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{DynamicResource WebShareTitle}"
+                           Style="{StaticResource SubWindowTitle}"/>
+                <TextBlock Text="{DynamicResource WebShareSubtitle}"
+                           Style="{StaticResource SubWindowSubtitle}"/>
+            </StackPanel>
+            <Button Grid.Column="3" Style="{StaticResource SubWindowCloseButton}"
+                    Click="OnCloseClick">
+                <ui:SymbolIcon Style="{StaticResource ButtonSymbolIcon}" Symbol="Dismiss20" FontSize="18"/>
+            </Button>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="20,6,20,16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- 服务状态 -->
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                 Fill="{Binding StatusBrush}"/>
+                        <StackPanel Grid.Column="1" Margin="10,0,12,0">
+                            <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding StatusDetail}" FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{Binding ToggleServiceText}"
+                                Click="OnToggleServiceClick" MinWidth="92"
+                                Style="{StaticResource ToolButton}"
+                                AutomationProperties.AutomationId="WebShareServiceToggle"/>
+                    </Grid>
+
+                    <!-- 二维码 + 地址 -->
+                    <Border Background="Transparent" BorderBrush="{DynamicResource BorderSoftBrush}"
+                            BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="18"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="164" Height="164" CornerRadius="10"
+                                    Background="#FFFFFFFF" Padding="8"
+                                    VerticalAlignment="Top">
+                                <Image Source="{Binding QrCode}" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                       AutomationProperties.AutomationId="WebShareQrImage"/>
+                            </Border>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource WebShareAddress}" Style="{StaticResource SectionLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding AddressText, Mode=OneWay}"
+                                             Style="{StaticResource RoundedTextBox}"
+                                             IsReadOnly="True" Height="34" FontSize="12"
+                                             VerticalContentAlignment="Center"
+                                             AutomationProperties.AutomationId="WebShareAddressText"/>
+                                    <Button Grid.Column="2" Content="{DynamicResource WebShareCopy}"
+                                            Click="OnCopyAddressClick"
+                                            Style="{StaticResource ToolButton}" MinWidth="58"/>
+                                </Grid>
+                                <Grid Margin="0,8,0,0"
+                                      Visibility="{Binding AddressPickerVisibility}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{DynamicResource WebShareInterface}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11"/>
+                                    <ComboBox Grid.Column="2" Height="32" FontSize="12"
+                                              ItemsSource="{Binding LanAddresses}"
+                                              SelectedItem="{Binding SelectedAddress, Mode=TwoWay}"
+                                              AutomationProperties.AutomationId="WebShareAddressPicker"/>
+                                </Grid>
+                                <TextBlock Text="{DynamicResource WebShareNoNetwork}"
+                                           Foreground="{DynamicResource ErrorBrush}" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Visibility="{Binding NoLanVisibility}"/>
+                                <Button Content="{DynamicResource WebShareOpenBrowser}"
+                                        Click="OnOpenBrowserClick" Margin="0,10,0,0"
+                                        HorizontalAlignment="Left" MinWidth="112"
+                                        Style="{StaticResource ToolButton}"/>
+                                <TextBlock Text="{DynamicResource WebShareScanHint}"
+                                           Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 统计 -->
+                    <Border Background="Transparent" BorderBrush="{DynamicResource BorderSoftBrush}"
+                            BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource WebShareViewers}" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="{Binding ViewerText}" FontSize="20" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{DynamicResource WebShareFrames}" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="{Binding FramesText}" FontSize="20" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource WebShareStream}" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="{Binding StreamText}" FontSize="20" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 画质 -->
+                    <Border Background="Transparent" BorderBrush="{DynamicResource BorderSoftBrush}"
+                            BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource WebShareQuality}" Style="{StaticResource SectionTitle}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="QualityLowButton"
+                                             Content="{DynamicResource WebShareQualityLow}" Tag="low"
+                                             Margin="0,0,22,0" Click="OnQualityClick"
+                                             AutomationProperties.AutomationId="WebShareQualityLow"/>
+                                <RadioButton x:Name="QualityMediumButton"
+                                             Content="{DynamicResource WebShareQualityMedium}" Tag="medium"
+                                             Margin="0,0,22,0" Click="OnQualityClick"
+                                             AutomationProperties.AutomationId="WebShareQualityMedium"/>
+                                <RadioButton x:Name="QualityHighButton"
+                                             Content="{DynamicResource WebShareQualityHigh}" Tag="high"
+                                             Click="OnQualityClick"
+                                             AutomationProperties.AutomationId="WebShareQualityHigh"/>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource WebShareQualityHint}"
+                                       Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 反控开关 -->
+                    <Border Background="Transparent" BorderBrush="{DynamicResource BorderSoftBrush}"
+                            BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0">
+                        <StackPanel>
+                            <CheckBox Content="{DynamicResource WebShareAllowInput}"
+                                      IsChecked="{Binding AllowInput, Mode=TwoWay}"
+                                      FontWeight="SemiBold"
+                                      AutomationProperties.AutomationId="WebShareAllowInput"/>
+                            <TextBlock Text="{DynamicResource WebShareAllowInputHint}"
+                                       Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                                       TextWrapping="Wrap" Margin="26,6,0,0"/>
+                            <TextBlock Text="{Binding InputNoteText}" FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextWrapping="Wrap" Margin="26,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding FooterHint}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                       TextWrapping="Wrap" Margin="0,0,12,0"/>
+            <Button Grid.Column="1" Content="{DynamicResource Close}" Click="OnCloseClick"
+                    MinWidth="88" Style="{StaticResource PrimaryButton}"/>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>
